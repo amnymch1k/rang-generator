@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор Рангов // Ultimate Tagged Palettes Edition</title>
+<link rel="stylesheet" href="generator.css">
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="version">KYOTO RANK GEN v2.0</div>
+    <h1>RANK TEXTURE ENGINE</h1>
+    <nav class="page-nav" aria-label="Page navigation">
+      <a class="page-nav-item active" href="rank-texture-generator.html">Generator</a>
+      <a class="page-nav-item" href="rank-pixel-editor.html">Pixel Editor</a>
+    </nav>
+    <div class="header-status">LOCAL ENGINE: ACTIVE</div>
+    <button class="header-config" onclick="openConfig()">⚙ SYSTEM CONFIG</button>
+  </header>
+
+  <div class="main-grid">
+    <aside class="panel controls">
+      <div class="panel-title">Visual Aesthetics</div>
+
+      <div class="input-group">
+        <label>Primary Rank Label</label>
+        <input type="text" id="inpText" value="АДМИН" maxlength="16">
+      </div>
+
+      <div class="input-group">
+        <label>Substrate Complexity</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="gradType2" onclick="setGradType(2)">2 Layers</button>
+          <button class="toggle-btn" id="gradType3" onclick="setGradType(3)">3 Layers</button>
+          <button class="toggle-btn" id="gradType4" onclick="setGradType(4)">4 Layers</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Gradient Colors</label>
+        <div class="color-grid-dynamic">
+          <div class="color-input-block">
+            <span style="font-size:8px;color:var(--muted2)">CORE PIGMENT</span>
+            <div class="color-picker-wrapper">
+              <input type="color" id="clr1" value="#b81d24">
+              <input type="text" id="hexInp1" class="hex-input" value="#B81D24" maxlength="7">
+            </div>
+          </div>
+          <div class="color-input-block" id="cBlockMid1">
+            <span style="font-size:8px;color:var(--muted2)">MID COLOR 1</span>
+            <div class="color-picker-wrapper">
+              <input type="color" id="clrMid" value="#4a1417">
+              <input type="text" id="hexInpMid" class="hex-input" value="#4A1417" maxlength="7">
+            </div>
+          </div>
+          <div class="color-input-block" id="cBlockMid2">
+            <span style="font-size:8px;color:var(--muted2)">MID COLOR 2</span>
+            <div class="color-picker-wrapper">
+              <input type="color" id="clrMid2" value="#1f1f2e">
+              <input type="text" id="hexInpMid2" class="hex-input" value="#1F1F2E" maxlength="7">
+            </div>
+          </div>
+          <div class="color-input-block">
+            <span style="font-size:8px;color:var(--muted2)">END COLOR</span>
+            <div class="color-picker-wrapper">
+              <input type="color" id="clr2" value="#0f0f14">
+              <input type="text" id="hexInp2" class="hex-input" value="#0F0F14" maxlength="7">
+            </div>
+          </div>
+        </div>
+        <div class="glyph-color-group">
+          <label data-i18n="rankTextLabel">Rank Text Color</label>
+          <div class="color-picker-wrapper">
+            <input type="color" id="clrT" value="#ffffff">
+            <input type="text" id="hexInpT" class="hex-input" value="#FFFFFF" maxlength="7">
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+      <div class="panel-title">Geometry</div>
+
+      <div class="input-group">
+        <label>Padding X <span class="range-value"><span id="vPadH">4</span></span></label>
+        <input type="range" id="padH" min="1" max="12" value="4">
+      </div>
+      <div class="input-group">
+        <label>Padding Y <span class="range-value"><span id="vPadV">2</span></span></label>
+        <input type="range" id="padV" min="0" max="8" value="2">
+      </div>
+
+      <div class="input-group">
+        <label>Shadow / Corner</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="shadowOn" onclick="setShadow(true,this)">Shadow</button>
+          <button class="toggle-btn" id="shadowOff" onclick="setShadow(false,this)">Flat</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Frame Shape</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="cornerRound" onclick="setCorner('round',this)">Round</button>
+          <button class="toggle-btn" id="cornerSquare" onclick="setCorner('square',this)">Square</button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Gradient Direction</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" onclick="setDir('H',this)">Horizontal</button>
+          <button class="toggle-btn" onclick="setDir('V',this)">Vertical</button>
+        </div>
+      </div>
+
+    </aside>
+
+    <section class="panel preview-section">
+      <div class="preview-head">
+        <div class="panel-title">Live Output Monitor</div>
+        <div class="preview-meta">
+          <span>Resolution: <b id="resTop">1024×256 px</b></span>
+          <span>Scale: 8.0× Native</span>
+        </div>
+      </div>
+
+      <div class="preview-stage">
+        <div class="master-label">Master Render View</div>
+        <div class="canvas-container">
+          <canvas id="mainCanvas"></canvas>
+        </div>
+
+        <div id="miniPreviews">
+          <div style="text-align:center">
+            <span>4× Optimized</span><br>
+            <canvas id="zoom4x"></canvas>
+          </div>
+          <div style="text-align:center">
+            <span>1× Raw Mask</span><br>
+            <canvas id="zoom8x"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-footer">
+        <div class="batch-copy">
+          <strong>Batch Export Engine</strong>
+          Ready for local disk write.<br>
+          Destination: /exports/vfx_ranks/
+        </div>
+        <div class="preview-actions">
+          <button class="btn-main" onclick="download()">⇩ DOWNLOAD MASTER ASSETS</button>
+          <button class="btn-alt" onclick="downloadLarge()">EXPORT X16 PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel foundry-panel">
+      <div class="panel-title">Local Foundry</div>
+      <div class="tag-filters" aria-label="Preset filters">
+        <button class="tag-btn active" onclick="filterPresets('all',this)">All</button>
+        <button class="tag-btn" onclick="filterPresets('админ',this)">Админ</button>
+        <button class="tag-btn" onclick="filterPresets('токио',this)">Токио</button>
+        <button class="tag-btn" onclick="filterPresets('гейминг',this)">Гейминг</button>
+        <button class="tag-btn" onclick="filterPresets('элита',this)">Элита</button>
+        <button class="tag-btn" onclick="filterPresets('градиент',this)">Градиент</button>
+      </div>
+      <div class="presets-grid" id="presetsArea"></div>
+      <div class="presets-grid" id="customPresetsArea" style="max-height:100px"></div>
+      <button class="btn-save" onclick="saveCurrentPreset()">+ Save Current Palette</button>
+      <a class="editor-link" href="rank-pixel-editor.html">OPEN PIXEL EDITOR</a>
+    </aside>
+
+  </div>
+
+</div>
+<div class="config-backdrop" id="configBackdrop" onclick="closeConfig(event)">
+  <section class="config-modal" role="dialog" aria-modal="true" aria-labelledby="configTitle">
+    <div class="config-modal-head">
+      <h2 id="configTitle" data-i18n="configTitle">SYSTEM CONFIG</h2>
+      <button class="config-close" type="button" aria-label="Close settings" onclick="closeConfig()">X</button>
+    </div>
+    <div class="config-row">
+      <div><strong data-i18n="languageTitle">Language</strong><small data-i18n="languageDescription">Choose interface language.</small></div>
+      <div class="language-buttons"><button class="language-button" id="langRu" type="button" onclick="setLanguage('ru')">RU</button><button class="language-button" id="langEn" type="button" onclick="setLanguage('en')">EN</button></div>
+    </div>
+    <div class="config-row">
+      <div><strong data-i18n="themeTitle">Theme</strong><small data-i18n="themeDescription">Change the interface appearance.</small></div>
+      <div class="theme-options"><button class="theme-option" id="themeWhite" type="button" onclick="setTheme('white')">WHITE</button><button class="theme-option" id="themeGray" type="button" onclick="setTheme('gray')">GRAY</button><button class="theme-option" id="themeBlack" type="button" onclick="setTheme('black')">BLACK</button></div>
+    </div>
+    <div class="config-row">
+      <div><strong data-i18n="technicalPreviews">Technical previews</strong><small data-i18n="technicalPreviewsDescription">Show the 4x and 1x inspection tiles.</small></div>
+      <label class="config-switch"><input id="previewToggle" type="checkbox" checked onchange="togglePreviews(this.checked)"><span class="config-slider"></span></label>
+    </div>
+    <div class="config-row">
+      <div><strong data-i18n="localMode">Local mode</strong><small data-i18n="localModeDescription">All palettes stay in this browser.</small></div>
+      <span data-i18n="activeStatus" style="color:#19d86b;font:700 9px 'JetBrains Mono',monospace">ACTIVE</span>
+    </div>
+    <button class="config-reset" type="button" onclick="resetLocalPresets()" data-i18n="clearPalettes">Clear saved palettes</button>
+  </section>
+</div>
+  <div id="resInfo" style="display:none">Размер: 0x0 px</div>
+<script src="generator.js"></script>
+</body>
+</html>

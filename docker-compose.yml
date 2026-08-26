@@ -1,0 +1,7 @@
+services:
+  rank-texture-generator:
+    build: .
+    container_name: rank-texture-generator
+    ports:
+      - "8080:80"
+    restart: unless-stopped
